@@ -344,8 +344,8 @@ const FOOD_COUNT = 600;
 const ORBS_FROM_DEATH = 12;
 const AI_COUNT = 15;
 const INITIAL_LENGTH = 10;
-const BASE_SPEED = 3.2;
-const BOOST_SPEED = 5.5;
+const BASE_SPEED = 2.24;
+const BOOST_SPEED = 3.85;
 const BOOST_DRAIN = 0.4;
 const BOOST_REGEN = 0.15;
 const HEAD_RADIUS = 12;
@@ -739,15 +739,31 @@ function moveSnake(snake, turnSpeed) {
   const newX = head.x + Math.cos(snake.angle) * snake.speed;
   const newY = head.y + Math.sin(snake.angle) * snake.speed;
 
-  // Border collision
-  if (newX < BORDER_KILL_MARGIN || newX > WORLD_SIZE - BORDER_KILL_MARGIN ||
-      newY < BORDER_KILL_MARGIN || newY > WORLD_SIZE - BORDER_KILL_MARGIN) {
-    killSnake(snake, null);
-    return;
+  // Border reflection — bounce off walls instead of dying
+  const margin = 5;
+  if (newX < margin) {
+    head.x = margin;
+    snake.angle = Math.PI - snake.angle;
+    snake.targetAngle = snake.angle;
+  } else if (newX > WORLD_SIZE - margin) {
+    head.x = WORLD_SIZE - margin;
+    snake.angle = Math.PI - snake.angle;
+    snake.targetAngle = snake.angle;
+  } else {
+    head.x = newX;
   }
 
-  head.x = newX;
-  head.y = newY;
+  if (newY < margin) {
+    head.y = margin;
+    snake.angle = -snake.angle;
+    snake.targetAngle = snake.angle;
+  } else if (newY > WORLD_SIZE - margin) {
+    head.y = WORLD_SIZE - margin;
+    snake.angle = -snake.angle;
+    snake.targetAngle = snake.angle;
+  } else {
+    head.y = newY;
+  }
 
   // Pull body segments
   for (let i = 1; i < snake.segments.length; i++) {
@@ -816,12 +832,73 @@ function checkSnakeCollisions() {
         const dx = ah.x - seg.x;
         const dy = ah.y - seg.y;
         if (dx * dx + dy * dy < KILL_ZONE * KILL_ZONE) {
-          killSnake(a, b);
+          // The snake that collides eats the other snake
+          eatSnake(a, b);
           break;
         }
       }
       if (!a.alive) break;
     }
+  }
+}
+
+function eatSnake(eater, victim) {
+  if (!victim.alive) return;
+  victim.alive = false;
+
+  // Eater turns toward the victim's head to "bite"
+  const eh = eater.segments[0];
+  const vh = victim.segments[0];
+  eater.angle = Math.atan2(vh.y - eh.y, vh.x - eh.x);
+  eater.targetAngle = eater.angle;
+
+  // Absorb victim's length — add segments to the eater
+  const gained = Math.floor(victim.segments.length * 0.6);
+  const tail = eater.segments[eater.segments.length - 1];
+  for (let i = 0; i < gained; i++) {
+    eater.segments.push({ x: tail.x, y: tail.y });
+  }
+  eater.kills++;
+  eater.score += victim.segments.length;
+
+  // Chomp particles at the bite point
+  for (let i = 0; i < 15; i++) {
+    particles.push({
+      x: eh.x, y: eh.y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      life: 25,
+      color: victim.skin.colors[i % victim.skin.colors.length],
+      radius: 3 + Math.random() * 5,
+    });
+  }
+
+  // Drop some leftover orbs from the victim
+  const orbCount = Math.floor(victim.segments.length * 0.3);
+  for (let i = 0; i < orbCount; i++) {
+    const idx = Math.floor(i * victim.segments.length / orbCount);
+    const s = victim.segments[idx];
+    foods.push({
+      x: s.x + (Math.random() - 0.5) * 20,
+      y: s.y + (Math.random() - 0.5) * 20,
+      color: victim.skin.colors[i % victim.skin.colors.length],
+      radius: FOOD_RADIUS,
+      value: 1,
+      pulse: Math.random() * Math.PI * 2,
+    });
+  }
+
+  // Respawn AI victim after delay
+  if (!victim.isPlayer) {
+    setTimeout(() => {
+      const idx = aiSnakes.indexOf(victim);
+      if (idx !== -1) {
+        aiSnakes.splice(idx, 1);
+        spawnAI();
+      }
+    }, 3000);
+  } else {
+    gameOver();
   }
 }
 
@@ -1038,12 +1115,10 @@ function render() {
   ctx.lineWidth = 4;
   ctx.strokeRect(offsetX, offsetY, WORLD_SIZE, WORLD_SIZE);
 
-  // Border danger zone
-  ctx.fillStyle = 'rgba(233, 69, 96, 0.05)';
-  ctx.fillRect(offsetX, offsetY, WORLD_SIZE, BORDER_KILL_MARGIN);
-  ctx.fillRect(offsetX, offsetY + WORLD_SIZE - BORDER_KILL_MARGIN, WORLD_SIZE, BORDER_KILL_MARGIN);
-  ctx.fillRect(offsetX, offsetY, BORDER_KILL_MARGIN, WORLD_SIZE);
-  ctx.fillRect(offsetX + WORLD_SIZE - BORDER_KILL_MARGIN, offsetY, BORDER_KILL_MARGIN, WORLD_SIZE);
+  // Border highlight (bounce walls)
+  ctx.strokeStyle = 'rgba(100, 200, 255, 0.3)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(offsetX, offsetY, WORLD_SIZE, WORLD_SIZE);
 
   // Culling bounds
   const cullMargin = 100;
