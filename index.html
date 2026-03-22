@@ -832,8 +832,15 @@ function checkSnakeCollisions() {
         const dx = ah.x - seg.x;
         const dy = ah.y - seg.y;
         if (dx * dx + dy * dy < KILL_ZONE * KILL_ZONE) {
-          // The snake that collides eats the other snake
-          eatSnake(a, b);
+          // Player always eats — never gets eaten
+          if (a.isPlayer) {
+            eatSnake(a, b);
+          } else if (b.isPlayer) {
+            eatSnake(b, a);
+          } else {
+            // AI vs AI: the one who collided eats
+            eatSnake(a, b);
+          }
           break;
         }
       }
