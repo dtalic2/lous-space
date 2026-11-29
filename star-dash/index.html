@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1030">
+<title>Star Dash</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1030;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  touch-action: none;
+}
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px;
+  z-index: 10;
+}
+
+/* Start screen */
+#start-screen {
+  background: radial-gradient(ellipse at center, rgba(11, 16, 48, 0.25) 0%, rgba(11, 16, 48, 0.8) 75%);
+}
+
+#start-screen h1 {
+  font-size: clamp(2.8rem, 11vw, 5.5rem);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.05;
+  background: linear-gradient(135deg, #5ce1ff, #7b68ee, #ff6b9d, #ffd93d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: #b4bde0;
+  font-size: clamp(0.95rem, 2.6vw, 1.2rem);
+  max-width: 24em;
+  margin-bottom: 1.4rem;
+}
+
+.howto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 30em;
+  margin-bottom: 1.8rem;
+}
+
+.howto span {
+  color: #d6dcf5;
+  font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.btn {
+  padding: 16px 48px;
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn-play {
+  background: linear-gradient(135deg, #7b68ee, #36c5f0);
+  box-shadow: 0 4px 24px rgba(92, 225, 255, 0.35);
+}
+
+.best {
+  color: #ffd93d;
+  font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+  margin-top: 1.1rem;
+  min-height: 1.3em;
+}
+
+/* Game over */
+#game-over {
+  display: none;
+  background: rgba(5, 8, 24, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#game-over h2 {
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  font-weight: 900;
+  color: #ff6b9d;
+  margin-bottom: 0.8rem;
+}
+
+.stats {
+  color: #ccd3ee;
+  font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+  margin-bottom: 0.3rem;
+}
+
+.stats span {
+  color: #ffd93d;
+  font-weight: 800;
+}
+
+.new-best {
+  display: none;
+  color: #6bcb77;
+  font-weight: 800;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  margin-top: 0.5rem;
+  animation: glow 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { opacity: 0.6; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+#game-over .btn {
+  margin-top: 1.6rem;
+}
+
+/* HUD */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(env(safe-area-inset-top), 10px) calc(max(env(safe-area-inset-right), 12px) + 50px) 10px max(env(safe-area-inset-left), 12px);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.pill {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-weight: 800;
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  line-height: 1.4;
+}
+
+#hud-score {
+  color: #ffd93d;
+  font-variant-numeric: tabular-nums;
+}
+
+#hud-lives .heart {
+  color: #ff4d6d;
+  margin: 0 1px;
+}
+
+#hud-lives .heart.lost {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+#mute {
+  position: absolute;
+  top: max(env(safe-area-inset-top), 10px);
+  right: max(env(safe-area-inset-right), 12px);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  z-index: 12;
+}
+
+#popup {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: clamp(1.6rem, 6vw, 2.6rem);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+#popup.show {
+  animation: pop 0.9s ease-out forwards;
+}
+
+@keyframes pop {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  15%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  30%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(1); }
+}
+
+#error {
+  display: none;
+  background: #0b1030;
+  color: #ccd3ee;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../lib/three/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="game">
+  <div id="hud">
+    <div class="pill" id="hud-score">★ 0</div>
+    <div class="pill" id="hud-lives"></div>
+  </div>
+  <div id="popup"></div>
+  <button id="mute" aria-label="Toggle sound">🔊</button>
+
+  <div class="overlay" id="start-screen">
+    <h1>Star Dash</h1>
+    <p class="subtitle">Zoom through space, grab the stars, fly through the rings, and dodge the space rocks!</p>
+    <div class="howto">
+      <span>👆 Drag to fly</span>
+      <span>🖱️ Mouse or ⌨️ arrows / WASD</span>
+      <span>⭐ +1 &nbsp; 💫 ring +5</span>
+    </div>
+    <button class="btn btn-play" id="btn-play">PLAY</button>
+    <div class="best" id="best"></div>
+  </div>
+
+  <div class="overlay" id="game-over">
+    <h2>Ship Down!</h2>
+    <div class="stats">Stars: <span id="go-score">0</span></div>
+    <div class="stats">Best: <span id="go-best">0</span></div>
+    <div class="new-best" id="new-best">★ New best! ★</div>
+    <button class="btn btn-play" id="btn-retry">FLY AGAIN</button>
+  </div>
+
+  <div class="overlay" id="error">
+    <p>Star Dash needs WebGL, which this browser doesn't have turned on.<br>Try another browser or device.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------------------
+const CFG = {
+  camZ: 9,            // camera distance behind the ship
+  camFollow: 0.5,     // how much the camera follows the ship sideways
+  spawnZ: -230,       // where new things appear (far ahead)
+  despawnZ: 14,       // where things are removed (behind the camera)
+  baseSpeed: 36,
+  maxSpeed: 85,
+  accel: 0.6,         // speed gained per second of play
+  maxLives: 3,
+  shipRadius: 0.55,
+  ringRadius: 2.3,
+  invulnTime: 1.6,
+};
+const STEP = 1 / 120;  // fixed physics step, so fast objects never skip past the ship
+const BEST_KEY = 'starDashBest';
+const MUTE_KEY = 'starDashMuted';
+
+const $ = (id) => document.getElementById(id);
+const ui = {
+  start: $('start-screen'), over: $('game-over'), error: $('error'), hud: $('hud'),
+  score: $('hud-score'), lives: $('hud-lives'), popup: $('popup'), best: $('best'),
+  goScore: $('go-score'), goBest: $('go-best'), newBest: $('new-best'),
+  mute: $('mute'), play: $('btn-play'), retry: $('btn-retry'),
+};
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = THREE.MathUtils.clamp;
+
+// localStorage can be missing or throw (private mode); the game works without it.
+const store = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Sound: tiny WebAudio synth, no files needed
+// ---------------------------------------------------------------------------
+const sfx = {
+  ctx: null,
+  master: null,
+  noiseBuf: null,
+  muted: store.get(MUTE_KEY, false),
+
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.6;
+      this.master.connect(this.ctx.destination);
+      const len = this.ctx.sampleRate;
+      this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.6;
+    store.set(MUTE_KEY, m);
+  },
+
+  tone(freq, dur, type = 'sine', vol = 0.2, slideTo = 0, delay = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(this.master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  },
+
+  noise(dur, vol = 0.4, cutoff = 1000) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(cutoff, t);
+    filter.frequency.exponentialRampToValueAtTime(80, t + dur);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter).connect(gain).connect(this.master);
+    src.start(t);
+    src.stop(t + dur + 0.05);
+  },
+
+  star(combo) { this.tone(784 * Math.pow(2, Math.min(combo - 1, 12) / 12), 0.14, 'triangle', 0.2); },
+  ring() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.16, 'square', 0.06, 0, i * 0.06)); },
+  perfect() { [783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.14, 0, i * 0.07)); },
+  heart() { [440, 554.37, 659.25, 880].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.2, 0, i * 0.07)); },
+  hit() { this.noise(0.35, 0.5, 1200); this.tone(200, 0.3, 'sawtooth', 0.1, 60); },
+  boom() { this.noise(1.1, 0.7, 700); this.tone(140, 1.0, 'sawtooth', 0.12, 30); },
+};
+
+// ---------------------------------------------------------------------------
+// Renderer, scene, camera
+// ---------------------------------------------------------------------------
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch (err) {
+  ui.start.style.display = 'none';
+  ui.mute.style.display = 'none';
+  ui.error.style.display = 'flex';
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+$('game').prepend(renderer.domElement);
+
+const BG = 0x0b1030;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 70, 215);
+
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 600);
+camera.position.set(0, 1.8, CFG.camZ);
+
+scene.add(new THREE.HemisphereLight(0xa8b8ff, 0x2a1840, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(6, 10, 8);
+scene.add(sun);
+
+// Soft round dot used for stars, sparks and the engine flame.
+function makeGlowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.25, 'rgba(255,255,255,0.8)');
+  grd.addColorStop(0.6, 'rgba(255,255,255,0.15)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const glowTex = makeGlowTexture();
+
+// ---------------------------------------------------------------------------
+// Backdrop: streaming starfield + far-away planets
+// ---------------------------------------------------------------------------
+const starField = (() => {
+  const COUNT = 1600;
+  const pos = new Float32Array(COUNT * 3);
+  const col = new Float32Array(COUNT * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < COUNT; i++) {
+    let x, y;
+    // keep a clear tunnel around the play area so no star flies into the camera
+    do { x = rand(-160, 160); y = rand(-90, 110); } while (Math.abs(x) < 28 && Math.abs(y) < 20);
+    pos[i * 3] = x;
+    pos[i * 3 + 1] = y;
+    pos[i * 3 + 2] = rand(-420, 20);
+    if (Math.random() < 0.12) c.setHSL(0.12, 0.9, 0.75);
+    else c.setHSL(rand(0.55, 0.75), 0.6, rand(0.75, 1));
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  const posAttr = new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', posAttr);
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({
+    size: 1.4, map: glowTex, vertexColors: true, transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  scene.add(points);
+
+  return {
+    update(dt, speed) {
+      for (let i = 2; i < pos.length; i += 3) {
+        pos[i] += speed * dt;
+        if (pos[i] > 20) pos[i] -= 440;
+      }
+      posAttr.needsUpdate = true;
+    },
+  };
+})();
+
+const planets = (() => {
+  const big = new THREE.Mesh(
+    new THREE.SphereGeometry(38, 48, 24),
+    new THREE.MeshStandardMaterial({ color: 0x7b68ee, roughness: 0.9, fog: false }),
+  );
+  big.position.set(-150, 55, -420);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(52, 74, 72),
+    new THREE.MeshBasicMaterial({ color: 0xc9b6ff, side: THREE.DoubleSide, transparent: true, opacity: 0.4, fog: false }),
+  );
+  ring.rotation.set(-1.2, 0.35, 0);
+  big.add(ring);
+
+  const small = new THREE.Mesh(
+    new THREE.SphereGeometry(16, 32, 16),
+    new THREE.MeshStandardMaterial({ color: 0xff8c42, roughness: 0.8, fog: false }),
+  );
+  small.position.set(170, -20, -360);
+  scene.add(big, small);
+  return [big, small];
+})();
+
+// ---------------------------------------------------------------------------
+// Player ship (built from simple shapes, no model files)
+// ---------------------------------------------------------------------------
+const { ship, flame } = (() => {
+  const group = new THREE.Group();
+  const hull = new THREE.MeshStandardMaterial({ color: 0xeef3ff, metalness: 0.35, roughness: 0.4, flatShading: true });
+  const accent = new THREE.MeshStandardMaterial({ color: 0xff6b9d, metalness: 0.2, roughness: 0.5, flatShading: true });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x5ce1ff, emissive: 0x1a8fbf, emissiveIntensity: 0.8, roughness: 0.15 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x444a66, roughness: 0.6, flatShading: true });
+
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.2, 8), hull);
+  body.rotation.x = -Math.PI / 2; // nose points forward (-z)
+  group.add(body);
+
+  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 10), glass);
+  cockpit.scale.set(1, 0.8, 1.7);
+  cockpit.position.set(0, 0.22, -0.15);
+  group.add(cockpit);
+
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.7), accent);
+  wing.position.set(0, -0.08, 0.45);
+  group.add(wing);
+
+  for (const side of [-1, 1]) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.55), accent);
+    fin.position.set(side * 1.3, 0.12, 0.55);
+    group.add(fin);
+  }
+
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.6), hull);
+  tail.position.set(0, 0.3, 0.75);
+  group.add(tail);
+
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.3, 10), dark);
+  nozzle.rotation.x = Math.PI / 2;
+  nozzle.position.z = 1.15;
+  group.add(nozzle);
+
+  const flameSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0x66d9ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+  }));
+  flameSprite.position.z = 1.4;
+  group.add(flameSprite);
+
+  scene.add(group);
+  return { ship: group, flame: flameSprite };
+})();
+
+// ---------------------------------------------------------------------------
+// Particles: one Points cloud per effect, recycled in a ring buffer
+// ---------------------------------------------------------------------------
+class Particles {
+  constructor(max, size) {
+    this.max = max;
+    this.next = 0;
+    this.pos = new Float32Array(max * 3);
+    this.vel = new Float32Array(max * 3);
+    this.col = new Float32Array(max * 3);
+    this.base = new Float32Array(max * 3);
+    this.life = new Float32Array(max);
+    this.span = new Float32Array(max).fill(1);
+    const geo = new THREE.BufferGeometry();
+    this.posAttr = new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.colAttr = new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('position', this.posAttr);
+    geo.setAttribute('color', this.colAttr);
+    this.points = new THREE.Points(geo, new THREE.PointsMaterial({
+      size, map: glowTex, vertexColors: true, transparent: true,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  }
+
+  emit(x, y, z, vx, vy, vz, r, g, b, life) {
+    const i = this.next;
+    this.next = (i + 1) % this.max;
+    const j = i * 3;
+    this.pos[j] = x; this.pos[j + 1] = y; this.pos[j + 2] = z;
+    this.vel[j] = vx; this.vel[j + 1] = vy; this.vel[j + 2] = vz;
+    this.base[j] = r; this.base[j + 1] = g; this.base[j + 2] = b;
+    this.life[i] = life;
+    this.span[i] = life;
+  }
+
+  update(dt) {
+    const drag = Math.exp(-1.8 * dt);
+    for (let i = 0; i < this.max; i++) {
+      const j = i * 3;
+      if (this.life[i] > 0) {
+        this.life[i] -= dt;
+        this.vel[j] *= drag;
+        this.vel[j + 1] *= drag;
+        this.pos[j] += this.vel[j] * dt;
+        this.pos[j + 1] += this.vel[j + 1] * dt;
+        this.pos[j + 2] += this.vel[j + 2] * dt;
+        // don't let glowing dots fly into the lens
+        if (this.pos[j + 2] > CFG.camZ - 1.2) this.life[i] = 0;
+      }
+      const k = Math.max(0, this.life[i] / this.span[i]);
+      this.col[j] = this.base[j] * k;
+      this.col[j + 1] = this.base[j + 1] * k;
+      this.col[j + 2] = this.base[j + 2] * k;
+    }
+    this.posAttr.needsUpdate = true;
+    this.colAttr.needsUpdate = true;
+  }
+}
+
+const trail = new Particles(240, 0.45);
+const sparks = new Particles(500, 0.6);
+
+function burst(p, n, color, power) {
+  const [r, g, b] = color;
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1;
+    const th = Math.random() * Math.PI * 2;
+    const s = Math.sqrt(1 - u * u);
+    const v = power * rand(0.4, 1);
+    sparks.emit(p.x, p.y, p.z, Math.cos(th) * s * v, Math.sin(th) * s * v, u * v * 0.5 + game.speed * 0.12, r, g, b, rand(0.4, 0.9));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Things to fly past: rocks, stars, rings, hearts
+// ---------------------------------------------------------------------------
+function makeRockGeometry() {
+  const geo = new THREE.IcosahedronGeometry(1, 1);
+  const pos = geo.attributes.position;
+  // corners shared by several faces must move together, or the rock cracks open
+  const bumps = new Map();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const key = `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`;
+    let s = bumps.get(key);
+    if (s === undefined) { s = rand(0.75, 1.2); bumps.set(key, s); }
+    pos.setXYZ(i, x * s, y * s, z * s);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+const rockGeos = Array.from({ length: 6 }, makeRockGeometry);
+const rockMats = [0x8a8195, 0x6f6a80, 0x9a7f6a].map(
+  (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, flatShading: true }),
+);
+
+function extrudeShape(points, scale) {
+  const shape = new THREE.Shape();
+  points(shape);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.25, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 1,
+  });
+  geo.center();
+  geo.scale(scale, scale, scale);
+  return geo;
+}
+
+const starGeo = extrudeShape((s) => {
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 1 : 0.45;
+    const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  s.closePath();
+}, 0.6);
+const starMat = new THREE.MeshStandardMaterial({
+  color: 0xffd93d, emissive: 0xffa000, emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.35, flatShading: true,
+});
+
+const heartGeo = extrudeShape((s) => {
+  s.moveTo(0, -0.9);
+  s.bezierCurveTo(-0.2, -0.6, -1.0, -0.2, -1.0, 0.3);
+  s.bezierCurveTo(-1.0, 0.8, -0.5, 1.0, 0, 0.55);
+  s.bezierCurveTo(0.5, 1.0, 1.0, 0.8, 1.0, 0.3);
+  s.bezierCurveTo(1.0, -0.2, 0.2, -0.6, 0, -0.9);
+}, 0.7);
+const heartMat = new THREE.MeshStandardMaterial({
+  color: 0xff4d6d, emissive: 0xff1744, emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.4,
+});
+
+const ringGeo = new THREE.TorusGeometry(CFG.ringRadius, 0.16, 10, 48);
+
+const objects = [];
+
+function addObject(kind, mesh, extra = {}) {
+  scene.add(mesh);
+  objects.push({ kind, mesh, ...extra });
+}
+
+function removeObjectAt(i) {
+  const o = objects[i];
+  scene.remove(o.mesh);
+  if (o.kind === 'ring') o.mesh.material.dispose();
+  objects[i] = objects[objects.length - 1];
+  objects.pop();
+}
+
+function clearObjects() {
+  while (objects.length) removeObjectAt(objects.length - 1);
+}
+
+// Keep rocks from spawning inside rings or on top of a star trail.
+function spotIsClear(x, y, r) {
+  for (const o of objects) {
+    const p = o.mesh.position;
+    const dz = Math.abs(p.z - CFG.spawnZ);
+    const dxy = Math.hypot(p.x - x, p.y - y);
+    if (o.kind === 'ring' && dz < 30 && dxy < CFG.ringRadius + r + 1.2) return false;
+    if ((o.kind === 'star' || o.kind === 'heart') && dz < r + 3 && dxy < r + 1.5) return false;
+  }
+  return true;
+}
+
+function spawnRock() {
+  const aimed = Math.random() < 0.3; // some rocks head for the player, so sitting still isn't safe
+  for (let tries = 0; tries < 6; tries++) {
+    const r = rand(0.8, 1.9);
+    let x, y;
+    if (aimed && tries === 0) {
+      x = ship.position.x + rand(-1, 1);
+      y = ship.position.y + rand(-0.8, 0.8);
+    } else {
+      x = rand(-bounds.x - 1.5, bounds.x + 1.5);
+      y = rand(-bounds.y - 1, bounds.y + 1);
+    }
+    if (!spotIsClear(x, y, r)) continue;
+    const mesh = new THREE.Mesh(
+      rockGeos[(Math.random() * rockGeos.length) | 0],
+      rockMats[(Math.random() * rockMats.length) | 0],
+    );
+    mesh.scale.setScalar(r);
+    mesh.position.set(x, y, CFG.spawnZ);
+    mesh.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6));
+    addObject('rock', mesh, {
+      r,
+      spin: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)),
+      drift: new THREE.Vector2(rand(-0.6, 0.6), rand(-0.4, 0.4)),
+    });
+    return;
+  }
+}
+
+function spawnStarTrail() {
+  const n = 6, gap = 5;
+  const x0 = rand(-bounds.x, bounds.x) * 0.85;
+  const y0 = rand(-bounds.y, bounds.y) * 0.85;
+  const shape = (Math.random() * 3) | 0; // straight, side-to-side wave, or up-and-over arc
+  const amp = rand(1.2, 2.5);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    let x = x0, y = y0;
+    if (shape === 1) x = clamp(x0 + Math.sin(t * Math.PI * 2) * amp, -bounds.x, bounds.x);
+    if (shape === 2) y = clamp(y0 + Math.sin(t * Math.PI) * amp, -bounds.y, bounds.y);
+    const mesh = new THREE.Mesh(starGeo, starMat);
+    mesh.position.set(x, y, CFG.spawnZ - i * gap);
+    mesh.rotation.y = i * 0.4;
+    addObject('star', mesh);
+  }
+}
+
+function spawnRing() {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x5ce1ff, emissive: 0x00a8ff, emissiveIntensity: 1, roughness: 0.3, metalness: 0.2, transparent: true,
+  });
+  const mesh = new THREE.Mesh(ringGeo, mat);
+  mesh.position.set(rand(-bounds.x, bounds.x) * 0.7, rand(-bounds.y, bounds.y) * 0.6, CFG.spawnZ);
+  addObject('ring', mesh, { passed: false, fade: 0 });
+}
+
+function spawnHeart() {
+  const mesh = new THREE.Mesh(heartGeo, heartMat);
+  mesh.position.set(rand(-bounds.x, bounds.x) * 0.8, rand(-bounds.y, bounds.y) * 0.8, CFG.spawnZ);
+  addObject('heart', mesh);
+}
+
+// ---------------------------------------------------------------------------
+// Game state
+// ---------------------------------------------------------------------------
+let state = 'menu'; // 'menu' | 'playing' | 'over'
+const game = {
+  run: 0, time: 0, speed: 24, score: 0, lives: CFG.maxLives,
+  invuln: 0, combo: 0, comboTimer: 0,
+};
+let timers = {};
+let best = store.get(BEST_KEY, 0);
+let shake = 0;
+
+const target = new THREE.Vector2();      // where the player wants the ship to be
+const shipVel = new THREE.Vector2();     // used to bank and pitch the ship
+const bounds = { x: 6, y: 3.4 };         // how far the ship may go; set from screen shape
+const dragSens = { x: 0.01, y: 0.01 };   // world units per pixel of finger drag
+
+// Ship is a little wider than tall, so test against a squashed sphere.
+function touchesShip(p, r) {
+  const dx = (p.x - ship.position.x) * 0.7;
+  const dy = p.y - ship.position.y;
+  const dz = p.z - ship.position.z;
+  return dx * dx + dy * dy + dz * dz < r * r;
+}
+
+function rockInterval() {
+  const area = clamp((bounds.x * bounds.y) / (7 * 3.4), 0.55, 1.2);
+  const perSecond = Math.min(4, 1.3 + game.time * 0.04) * area;
+  return 1 / perSecond;
+}
+
+function step(dt) {
+  game.time += dt;
+  game.speed = Math.min(CFG.maxSpeed, CFG.baseSpeed + game.time * CFG.accel);
+
+  // keyboard steering
+  const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  const ky = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+  if (kx) target.x = clamp(target.x + kx * 14 * dt, -bounds.x, bounds.x);
+  if (ky) target.y = clamp(target.y + ky * 10 * dt, -bounds.y, bounds.y);
+
+  // ease toward the target so movement feels smooth
+  const prevX = ship.position.x, prevY = ship.position.y;
+  const k = 1 - Math.exp(-12 * dt);
+  ship.position.x += (target.x - ship.position.x) * k;
+  ship.position.y += (target.y - ship.position.y) * k;
+  shipVel.set((ship.position.x - prevX) / dt, (ship.position.y - prevY) / dt);
+
+  if ((timers.rock -= dt) <= 0) { spawnRock(); timers.rock = rockInterval() * rand(0.6, 1.4); }
+  if ((timers.stars -= dt) <= 0) { spawnStarTrail(); timers.stars = rand(1.6, 2.6); }
+  if ((timers.ring -= dt) <= 0) { spawnRing(); timers.ring = rand(6, 9); }
+  if (game.lives < CFG.maxLives && (timers.heart -= dt) <= 0) { spawnHeart(); timers.heart = rand(16, 24); }
+
+  moveObjects(dt, true);
+
+  if (game.invuln > 0) game.invuln -= dt;
+  if (game.combo > 0 && (game.comboTimer -= dt) <= 0) game.combo = 0;
+}
+
+function moveObjects(dt, live) {
+  const sx = ship.position.x, sy = ship.position.y;
+  for (let i = objects.length - 1; i >= 0; i--) {
+    const o = objects[i];
+    const m = o.mesh;
+    const prevZ = m.position.z;
+    m.position.z += game.speed * dt;
+
+    if (o.kind === 'rock') {
+      m.rotation.x += o.spin.x * dt;
+      m.rotation.y += o.spin.y * dt;
+      m.rotation.z += o.spin.z * dt;
+      m.position.x += o.drift.x * dt;
+      m.position.y += o.drift.y * dt;
+      if (live && game.invuln <= 0 && touchesShip(m.position, o.r * 0.9 + CFG.shipRadius)) {
+        onRockHit(o);
+        removeObjectAt(i);
+        continue;
+      }
+    } else if (o.kind === 'star') {
+      m.rotation.y += 3 * dt;
+      if (live && touchesShip(m.position, 1.5)) {
+        onStar(o);
+        removeObjectAt(i);
+        continue;
+      }
+    } else if (o.kind === 'heart') {
+      m.rotation.y += 2.2 * dt;
+      if (live && touchesShip(m.position, 1.6)) {
+        onHeart(o);
+        removeObjectAt(i);
+        continue;
+      }
+    } else if (o.kind === 'ring') {
+      m.rotation.z += 0.6 * dt;
+      if (!o.passed && prevZ < 0 && m.position.z >= 0) {
+        const d = Math.hypot(m.position.x - sx, m.position.y - sy);
+        o.passed = live && d < CFG.ringRadius - 0.35 ? 'yes' : 'no';
+        if (o.passed === 'yes') onRing(o);
+      }
+      if (o.passed === 'yes') {
+        o.fade += dt;
+        m.scale.setScalar(1 + o.fade * 2.5);
+        m.material.opacity = Math.max(0, 1 - o.fade * 2.5);
+      }
+    }
+
+    if (m.position.z > CFG.despawnZ) removeObjectAt(i);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+function addScore(n) {
+  game.score += n;
+  ui.score.textContent = `★ ${game.score}`;
+}
+
+function showLives() {
+  ui.lives.innerHTML = Array.from({ length: CFG.maxLives },
+    (_, i) => `<span class="heart${i < game.lives ? '' : ' lost'}">♥</span>`).join('');
+}
+
+function popup(text, color) {
+  ui.popup.textContent = text;
+  ui.popup.style.color = color;
+  ui.popup.style.textShadow = `0 0 18px ${color}`;
+  ui.popup.classList.remove('show');
+  void ui.popup.offsetWidth; // restart the CSS animation
+  ui.popup.classList.add('show');
+}
+
+function vibrate(ms) {
+  try { navigator.vibrate?.(ms); } catch { /* not supported */ }
+}
+
+function onStar(o) {
+  game.combo += 1;
+  game.comboTimer = 0.6;
+  addScore(1);
+  burst(o.mesh.position, 14, [1, 0.85, 0.3], 6);
+  sfx.star(game.combo);
+  if (game.combo % 6 === 0) {
+    addScore(3);
+    popup('PERFECT! +3', '#ffd93d');
+    sfx.perfect();
+  }
+}
+
+function onRing(o) {
+  addScore(5);
+  o.mesh.material.color.set(0x6bcb77);
+  o.mesh.material.emissive.set(0x2fbf4f);
+  burst(ship.position, 30, [0.4, 0.9, 1], 10);
+  popup('RING! +5', '#5ce1ff');
+  sfx.ring();
+}
+
+function onHeart(o) {
+  burst(o.mesh.position, 24, [1, 0.35, 0.45], 8);
+  if (game.lives < CFG.maxLives) {
+    game.lives += 1;
+    showLives();
+    popup('+1 ♥', '#ff6b9d');
+  } else {
+    addScore(3);
+    popup('+3', '#ff6b9d');
+  }
+  sfx.heart();
+}
+
+function onRockHit(o) {
+  game.lives -= 1;
+  showLives();
+  burst(o.mesh.position, 40, [1, 0.55, 0.25], 14);
+  shake = 0.7;
+  vibrate(120);
+  if (game.lives <= 0) {
+    gameOver();
+  } else {
+    game.invuln = CFG.invulnTime;
+    sfx.hit();
+  }
+}
+
+function gameOver() {
+  state = 'over';
+  ship.visible = false;
+  burst(ship.position, 120, [1, 0.6, 0.25], 18);
+  burst(ship.position, 60, [0.4, 0.85, 1], 12);
+  shake = 1.2;
+  sfx.boom();
+
+  const isBest = game.score > best;
+  if (isBest) {
+    best = game.score;
+    store.set(BEST_KEY, best);
+  }
+  const run = game.run;
+  setTimeout(() => {
+    if (state !== 'over' || game.run !== run) return;
+    ui.goScore.textContent = game.score;
+    ui.goBest.textContent = best;
+    ui.newBest.style.display = isBest ? 'block' : 'none';
+    ui.hud.style.display = 'none';
+    ui.over.style.display = 'flex';
+  }, 1100);
+}
+
+function startGame() {
+  sfx.unlock();
+  clearObjects();
+  Object.assign(game, {
+    run: game.run + 1, time: 0, speed: CFG.baseSpeed, score: 0,
+    lives: CFG.maxLives, invuln: 0, combo: 0, comboTimer: 0,
+  });
+  timers = { rock: 1.2, stars: 0.3, ring: 4, heart: rand(16, 24) };
+  target.set(0, 0);
+  ship.position.set(0, 0, 0);
+  ship.visible = true;
+  ui.start.style.display = 'none';
+  ui.over.style.display = 'none';
+  ui.hud.style.display = 'flex';
+  addScore(0);
+  showLives();
+  accumulator = 0;
+  state = 'playing';
+}
+
+function showBest() {
+  ui.best.textContent = best > 0 ? `Best: ★ ${best}` : '';
+}
+
+// ---------------------------------------------------------------------------
+// Input
+// ---------------------------------------------------------------------------
+const keys = { left: false, right: false, up: false, down: false };
+const KEYMAP = {
+  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+};
+
+window.addEventListener('keydown', (e) => {
+  const k = KEYMAP[e.code];
+  if (k) { keys[k] = true; e.preventDefault(); return; }
+  if ((e.code === 'Space' || e.code === 'Enter') && state !== 'playing') {
+    const overlayUp = ui.start.style.display !== 'none' || ui.over.style.display === 'flex';
+    if (overlayUp) { e.preventDefault(); startGame(); }
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const k = KEYMAP[e.code];
+  if (k) keys[k] = false;
+});
+window.addEventListener('blur', () => { keys.left = keys.right = keys.up = keys.down = false; });
+
+const canvas = renderer.domElement;
+let drag = null;
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return; // mouse steers by hovering, see below
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture?.(e.pointerId);
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (state !== 'playing') return;
+  if (e.pointerType === 'mouse') {
+    // mouse: the ship follows the cursor's place on screen
+    target.x = clamp(((e.clientX / window.innerWidth) * 2 - 1) * bounds.x * 1.2, -bounds.x, bounds.x);
+    target.y = clamp(-((e.clientY / window.innerHeight) * 2 - 1) * bounds.y * 1.2, -bounds.y, bounds.y);
+    return;
+  }
+  // touch: drag anywhere, like a trackpad, so your finger never hides the ship
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  target.x = clamp(target.x + dx * dragSens.x, -bounds.x, bounds.x);
+  target.y = clamp(target.y - dy * dragSens.y, -bounds.y, bounds.y);
+});
+
+const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+ui.play.addEventListener('click', startGame);
+ui.retry.addEventListener('click', startGame);
+
+function showMute() { ui.mute.textContent = sfx.muted ? '🔇' : '🔊'; }
+ui.mute.addEventListener('click', () => {
+  sfx.unlock();
+  sfx.setMuted(!sfx.muted);
+  showMute();
+});
+
+// ---------------------------------------------------------------------------
+// Screen size: widen the view on tall phones and size the play area to fit
+// ---------------------------------------------------------------------------
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const aspect = w / h;
+  const deg = THREE.MathUtils.degToRad;
+  // keep at least ~56° of view side to side, so portrait phones aren't zoomed in
+  const vFovForWidth = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(deg(28)) / aspect));
+  camera.aspect = aspect;
+  camera.fov = clamp(vFovForWidth, 66, 96);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+
+  const halfH = Math.tan(deg(camera.fov / 2)) * CFG.camZ;
+  const halfW = halfH * aspect;
+  // the ship sits (1 - camFollow) * x from screen centre; leave room for its wings
+  bounds.x = clamp((halfW - 2.2) / (1 - CFG.camFollow), 2.6, 7.5);
+  bounds.y = clamp(2 * (halfH - 2.6), 1.8, 3.6);
+  target.x = clamp(target.x, -bounds.x, bounds.x);
+  target.y = clamp(target.y, -bounds.y, bounds.y);
+
+  dragSens.x = (2 * bounds.x) / (w * 0.75);
+  dragSens.y = (2 * bounds.y) / (Math.min(h, w * 1.2) * 0.6);
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+// ---------------------------------------------------------------------------
+// Main loop
+// ---------------------------------------------------------------------------
+let accumulator = 0;
+let lastTime = null;
+let clockT = 0;
+
+function updateShip(dt) {
+  if (state === 'menu') {
+    // idle flying on the title screen
+    const prevX = ship.position.x, prevY = ship.position.y;
+    ship.position.x = Math.sin(clockT * 0.7) * 1.6;
+    ship.position.y = Math.sin(clockT * 1.1) * 0.6;
+    shipVel.set((ship.position.x - prevX) / dt, (ship.position.y - prevY) / dt);
+    ship.visible = true;
+  } else if (state === 'playing') {
+    // blink while recovering from a hit
+    ship.visible = game.invuln <= 0 || Math.floor(clockT * 14) % 2 === 0;
+  }
+
+  const bank = clamp(-shipVel.x * 0.06, -0.7, 0.7);
+  const pitch = clamp(shipVel.y * 0.05, -0.4, 0.4);
+  const k = 1 - Math.exp(-10 * dt);
+  ship.rotation.z += (bank - ship.rotation.z) * k;
+  ship.rotation.x += (pitch - ship.rotation.x) * k;
+
+  flame.scale.setScalar(1.1 + Math.sin(clockT * 40) * 0.12 + (game.speed / CFG.maxSpeed) * 0.6);
+
+  if (ship.visible) {
+    for (let i = 0; i < 2; i++) {
+      trail.emit(
+        ship.position.x + rand(-0.12, 0.12), ship.position.y + rand(-0.12, 0.12), 1.35,
+        rand(-0.4, 0.4), rand(-0.4, 0.4), rand(8, 12),
+        0.35, 0.8, 1, rand(0.2, 0.35),
+      );
+    }
+  }
+}
+
+let camLift = 1; // title screen tilts the view up so the ship sits below the menu
+
+function updateCamera(dt) {
+  const f = CFG.camFollow;
+  const sx = ship.position.x, sy = ship.position.y;
+  camLift += ((state === 'menu' ? 1 : 0) - camLift) * (1 - Math.exp(-3 * dt));
+  camera.position.set(sx * f, 1.8 + sy * f, CFG.camZ);
+  if (shake > 0) {
+    camera.position.x += (Math.random() - 0.5) * shake;
+    camera.position.y += (Math.random() - 0.5) * shake;
+    shake = Math.max(0, shake - dt * 2.2);
+  }
+  camera.lookAt(sx * f, sy * f * 0.6 + camLift * 12, -30);
+}
+
+function frame(time) {
+  const now = time / 1000;
+  const dt = lastTime === null ? 1 / 60 : clamp(now - lastTime, 0.001, 0.1);
+  lastTime = now;
+  clockT += dt;
+
+  if (state === 'playing') {
+    accumulator += dt;
+    let steps = 0;
+    while (accumulator >= STEP && steps++ < 15 && state === 'playing') {
+      step(STEP);
+      accumulator -= STEP;
+    }
+  } else if (state === 'over') {
+    game.speed = Math.max(8, game.speed * Math.exp(-1.2 * dt));
+    moveObjects(dt, false);
+  } else {
+    game.speed = 24;
+  }
+
+  updateShip(dt);
+  starField.update(dt, game.speed);
+  trail.update(dt);
+  sparks.update(dt);
+  updateCamera(dt);
+  planets[0].rotation.y += dt * 0.02;
+  planets[1].rotation.y -= dt * 0.03;
+
+  renderer.render(scene, camera);
+}
+
+showBest();
+showMute();
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>
