@@ -37,7 +37,7 @@ export function buildVillages(game) {
     colliders.insert({ x: v.x, z: v.z, r: centre === 'campfire' ? 1.2 : 2.3 });
     if (centre === 'campfire') out.fires.push([v.x, cy + 0.8, v.z]);
 
-    // the town hall in Hearthvale is yours and changes with each age
+    // the town hall in Millbillville is yours and changes with each age
     if (v.home) {
       const ry = 0;
       out.townHall = { x: v.x, z: v.z - 22, ry };

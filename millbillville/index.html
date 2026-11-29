@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#cfe9e2">
+<meta name="description" content="Grow a little windmill village into a town that reaches the stars. Explore a big 3D world.">
+<title>Millbillville</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "../lib/three/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="top-left">
+      <div id="era-badge" class="pill"></div>
+      <div id="clock" class="pill small"></div>
+    </div>
+    <div id="resources"></div>
+    <div id="top-right">
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="200" height="200"></canvas>
+        <div id="minimap-n">N</div>
+      </div>
+    </div>
+    <div id="tracker"></div>
+    <div id="toasts"></div>
+    <div id="log"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="menu-bar">
+      <button data-act="build" title="Build (B)"><span>🔨</span><b>Build</b><kbd>B</kbd></button>
+      <button data-act="research" title="Research (T)"><span>📜</span><b>Research</b><kbd>T</kbd></button>
+      <button data-act="quests" title="Quests (J)"><span>❗</span><b>Quests</b><kbd>J</kbd></button>
+      <button data-act="map" title="Map (M)"><span>🗺️</span><b>Map</b><kbd>M</kbd></button>
+      <button data-act="town" title="Town (G)"><span>🏘️</span><b>Town</b><kbd>G</kbd></button>
+      <button data-act="menu" title="Menu (Esc)"><span>☰</span><b>Menu</b><kbd>Esc</kbd></button>
+    </div>
+    <div id="build-bar" class="hidden">
+      <div id="build-info"></div>
+      <div class="row">
+        <button data-act="rotate">↻ Rotate <kbd>R</kbd></button>
+        <button data-act="place" class="primary touch-only">✔ Build here</button>
+        <button data-act="cancel">✕ Cancel <kbd>Esc</kbd></button>
+      </div>
+    </div>
+    <div id="touch" class="hidden">
+      <div id="joy-base"><div id="joy-thumb"></div></div>
+      <button id="t-act" data-act="interact">E</button>
+      <button id="t-jump" data-act="jump">⤒</button>
+      <button id="t-run" data-act="run">🏃</button>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden"><div class="panel-card"><button class="close" data-act="close" aria-label="Close">✕</button><div id="panel-body"></div></div></div>
+  <div id="dialog" class="hidden"></div>
+  <div id="banner" class="hidden"></div>
+
+  <div id="title" class="hidden">
+    <div class="title-card">
+      <h1>Millbillville</h1>
+      <p class="tag">From windmills to the stars</p>
+      <div id="title-body"></div>
+    </div>
+  </div>
+
+  <div id="loading">
+    <h1>Millbillville</h1>
+    <p class="tag">From windmills to the stars</p>
+    <div class="bar"><div id="load-fill"></div></div>
+    <p id="load-text">Waking up the village…</p>
+    <p id="load-tip"></p>
+  </div>
+
+  <div id="nogl" class="hidden">
+    <p>Millbillville needs WebGL, which this browser doesn't have turned on.<br>Try another browser or device.</p>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -681,7 +681,7 @@ export const PROPS = {
 };
 
 // ---------------------------------------------------------------------------
-// Windmill (Hearthvale's landmark): body plus a separately spinning set of sails
+// Windmill (Millbillville's landmark): body plus a separately spinning set of sails
 // ---------------------------------------------------------------------------
 export function windmillBody(b, roofC = 0x2f6f73) {
   b.cyl(2.9, 3.1, 1.4, 10, 0x9d978c, [0, 0.4, 0]);

@@ -22,7 +22,7 @@ export const noises = { nA, nB, nC, nD, nE, nF };
 // Map layout (north is -z)
 // ---------------------------------------------------------------------------
 export const VILLAGES = [
-  { id: 'hearthvale', name: 'Hearthvale', x: -40, z: 60, h: 6, flat: 85, blend: 175, style: 'timber', biome: 'meadow', home: true,
+  { id: 'hearthvale', name: 'Millbillville', x: -40, z: 60, h: 6, flat: 85, blend: 175, style: 'timber', biome: 'meadow', home: true,
     blurb: 'Your home. A sleepy meadow village of windmills and wheat.' },
   { id: 'gullhaven', name: 'Gullhaven', x: 490, z: 135, h: 2.8, flat: 42, blend: 95, style: 'coastal', biome: 'coast',
     blurb: 'A breezy fishing harbour where the river meets the sea.' },
@@ -36,7 +36,7 @@ export const VILLAGES = [
     blurb: 'Round thatched cottages hidden in the golden forest.' },
 ];
 export const HOME = VILLAGES[0];
-export const BUILD_RADIUS = 125;   // how far from Hearthvale's centre you may build
+export const BUILD_RADIUS = 125;   // how far from Millbillville's centre you may build
 
 export const RIVERS = [
   { name: 'Silverrun', w0: 4.5, w1: 11, pts: [[-30, -300], [-18, -215], [22, -125], [48, -35], [62, 55], [56, 160], [128, 238], [255, 256], [380, 244], [505, 214], [700, 225]] },

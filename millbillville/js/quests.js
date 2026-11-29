@@ -32,7 +32,7 @@ export class Quests {
       case 'tech': return { cur: e.techs.has(g.what) ? 1 : 0, n: 1, ok: e.techs.has(g.what) };
       case 'era': return { cur: Math.min(e.era, g.n), n: g.n, ok: e.era >= g.n, hide: true };
       case 'discover': return { cur: e.discovered.has(g.what) ? 1 : 0, n: 1, ok: e.discovered.has(g.what) };
-      // Hearthvale doesn't count: show how many *other* villages you've visited
+      // Millbillville doesn't count: show how many *other* villages you've visited
       case 'villages': { const c = e.villagesFound; return { cur: Math.min(c, g.n) - 1, n: g.n - 1, ok: c >= g.n }; }
       case 'deliver': {
         const ok = e.canAfford(g.res);

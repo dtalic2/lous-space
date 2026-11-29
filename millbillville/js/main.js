@@ -1,4 +1,4 @@
-// Hearthvale: start-up, the main loop, and how everything talks to everything else.
+// Millbillville: start-up, the main loop, and how everything talks to everything else.
 import * as THREE from 'three';
 import * as GEN from './gen.js';
 import { World } from './world.js';
@@ -188,7 +188,7 @@ function newGame(profile) {
   game.quests.start('m1');
   begin();
   setTimeout(() => {
-    game.ui.banner(`<div class="kicker">Welcome</div><div class="ico">🌾</div><h2>Welcome to Hearthvale, ${profile.name.replace(/[<>&"]/g, '')}!</h2>
+    game.ui.banner(`<div class="kicker">Welcome</div><div class="ico">🌾</div><h2>Welcome to Millbillville, ${profile.name.replace(/[<>&"]/g, '')}!</h2>
       <p style="font:1.05rem/1.5 var(--serif)">This sleepy windmill village is yours to grow. Gather wood and stone, build homes and farms, and discover new ideas, all the way from windmills to the stars.</p>
       <p class="lead">${game.input.touch ? 'Drag on the left to walk, drag on the right to look around. Tap the yellow button to do things.' : 'WASD to walk, drag the mouse to look around, E to do things. Press B to build.'}</p>
       <p><b>Elder Rowan</b> has your first quest. Start by chopping some trees!</p>
@@ -233,7 +233,7 @@ function begin() {
   game.ui.showHUD(true);
   game.audio.unlock();
   game.player.model.position.copy(game.player.pos);
-  game.ui.log('<b>Hearthvale</b>: The windmills creak a cheerful hello.');
+  game.ui.log('<b>Millbillville</b>: The windmills creak a cheerful hello.');
 }
 
 game.save = () => {
@@ -263,7 +263,7 @@ function wireEvents() {
     g.ui.eraBanner(era);
     g.paused = true;
     fireworks(GEN.HOME.x, GEN.HOME.z - 10);
-    g.ui.log(`<b>Hearthvale</b> has entered the <b>${ERAS[era].name}</b>!`);
+    g.ui.log(`<b>Millbillville</b> has entered the <b>${ERAS[era].name}</b>!`);
     g.save();
   });
   g.on('tech', () => g.save());
@@ -532,7 +532,7 @@ function explore() {
 // little bits of village life in the log, like other people out in the world
 const CHATTER = [
   (n) => `${n}: Lovely weather for it!`, (n) => `${n}: Has anyone seen my hat?`, (n) => `${n}: The bread smells wonderful today.`,
-  (n) => `${n}: I heard Hearthvale is growing fast!`, (n) => `${n}: Mind the sheep on the road.`, (n) => `${n}: Who left a bucket in the well again?`,
+  (n) => `${n}: I heard Millbillville is growing fast!`, (n) => `${n}: Mind the sheep on the road.`, (n) => `${n}: Who left a bucket in the well again?`,
 ];
 function chatter() {
   const g = game;
@@ -540,7 +540,7 @@ function chatter() {
   const pool = g.life.npcs.filter((n) => n.def.village && e.discovered.has(n.def.village));
   if (Math.random() < 0.4 && e.routes.size) {
     const v = [...e.routes][Math.floor(Math.random() * e.routes.size)];
-    g.ui.log(`🛒 A cart from <b>${GEN.VILLAGES.find((x) => x.id === v).name}</b> rolled into Hearthvale.`);
+    g.ui.log(`🛒 A cart from <b>${GEN.VILLAGES.find((x) => x.id === v).name}</b> rolled into Millbillville.`);
     return;
   }
   if (!pool.length) return;
@@ -580,7 +580,7 @@ game.launchRocket = () => {
     g.quests.update();
     g.player.profile.crown = true;
     g.player.buildModel();
-    g.ui.banner(`<div class="kicker">The end… for now</div><div class="ico">🌟</div><h2>Hearthvale reached the stars!</h2>
+    g.ui.banner(`<div class="kicker">The end… for now</div><div class="ico">🌟</div><h2>Millbillville reached the stars!</h2>
       <p style="font:1.05rem/1.5 var(--serif)">From a sleepy village of windmills to a rocket among the stars. You did it, ${g.player.profile.name.replace(/[<>&"]/g, '')}!</p>
       <p class="lead">You built ${e.buildings.length} buildings, visited ${e.villagesFound} villages, found ${e.landmarksFound} landmarks, opened ${e.stats.chests} chests and petted ${e.stats.pets} animals.</p>
       <p><b>You earned a golden crown! 👑</b></p><button class="btn primary" data-act="banner-ok">Keep exploring</button>`);

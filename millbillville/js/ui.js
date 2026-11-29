@@ -399,7 +399,7 @@ export class UI {
     const e = this.game.economy;
     const maxTab = Math.min(4, e.era + 1);
     if (this.buildTab > maxTab) this.buildTab = e.era;
-    let h = `<h2>Build</h2><p class="lead">Pick a building, then place it near Hearthvale. Homes bring villagers; villagers work in your buildings.</p><div class="tabs">`;
+    let h = `<h2>Build</h2><p class="lead">Pick a building, then place it near Millbillville. Homes bring villagers; villagers work in your buildings.</p><div class="tabs">`;
     for (let i = 0; i <= maxTab; i++) h += `<button class="tab ${i === this.buildTab ? 'on' : ''} ${i > e.era ? 'locked' : ''}" data-act="build-tab" data-arg="${i}">${ERAS[i].icon} ${ERAS[i].short}${i > e.era ? ' 🔒' : ''}</button>`;
     h += '</div><div class="grid">';
     for (const [id, d] of Object.entries(BUILDINGS)) {
@@ -472,7 +472,7 @@ export class UI {
   htmlTown() {
     const e = this.game.economy;
     const r = e.rates();
-    let h = `<h2>Hearthvale</h2><p class="lead">👥 ${Math.floor(e.pop)} villagers, homes for ${e.cap}. Buildings need ${r.need} workers, so they run at <b>${Math.round(r.eff * 100)}%</b>.${e.starving ? ' <span class="neg">Everyone is hungry! Build farms.</span>' : ''}</p>`;
+    let h = `<h2>Millbillville</h2><p class="lead">👥 ${Math.floor(e.pop)} villagers, homes for ${e.cap}. Buildings need ${r.need} workers, so they run at <b>${Math.round(r.eff * 100)}%</b>.${e.starving ? ' <span class="neg">Everyone is hungry! Build farms.</span>' : ''}</p>`;
     h += '<table class="rates"><tr><th>Resource</th><th>Have</th><th>Per minute</th></tr>';
     for (const k of RES_KEYS) {
       const net = r.prod[k] - (k === 'food' ? r.use : 0);
@@ -504,7 +504,7 @@ export class UI {
 
   htmlHelp() {
     return `<h2>How to play</h2><div class="help">
-      <p>Grow <b>Hearthvale</b> from a sleepy windmill village into a town that sends a rocket to the stars. Explore the land, help the other villages, and discover new ideas along the way.</p>
+      <p>Grow <b>Millbillville</b> from a sleepy windmill village into a town that sends a rocket to the stars. Explore the land, help the other villages, and discover new ideas along the way.</p>
       <h3>Controls</h3><table>
       <tr><td><b>Move</b></td><td>W A S D or arrow keys · on a phone, drag on the left side</td></tr>
       <tr><td><b>Look around</b></td><td>Drag with the mouse (or the right side of a phone screen) · scroll or pinch to zoom</td></tr>
@@ -554,7 +554,7 @@ export class UI {
 
   htmlRocket() {
     const e = this.game.economy;
-    let h = `<h2>🚀 The Rocket</h2><p class="lead">Build all three parts at the Launch Pad, then launch Hearthvale's first rocket!</p><div class="grid">`;
+    let h = `<h2>🚀 The Rocket</h2><p class="lead">Build all three parts at the Launch Pad, then launch Millbillville's first rocket!</p><div class="grid">`;
     ROCKET_PARTS.forEach((name, i) => {
       const done = e.rocketParts > i;
       const next = e.rocketParts === i;
@@ -563,7 +563,7 @@ export class UI {
     });
     h += '</div>';
     if (e.rocketParts >= 3 && !e.launched) h += `<div class="opts" style="justify-content:center;margin-top:18px"><button class="btn gold" style="font-size:1.3rem;padding:14px 30px" data-act="launch">🚀 LAUNCH!</button></div>`;
-    if (e.launched) h += '<p class="lead" style="margin-top:12px">The rocket has already flown. Hearthvale reached the stars!</p>';
+    if (e.launched) h += '<p class="lead" style="margin-top:12px">The rocket has already flown. Millbillville reached the stars!</p>';
     return h;
   }
 
@@ -621,7 +621,7 @@ export class UI {
       if (Q.route) {
         const v = GEN.VILLAGES.find((x) => x.id === Q.route);
         this.toast(`🤝 New trade route with ${v.name}!`, 'quest');
-        this.log(`<b>${esc(v.name)}</b> will now send goods to Hearthvale.`);
+        this.log(`<b>${esc(v.name)}</b> will now send goods to Millbillville.`);
       }
       return this.dialogView('done', Q.done);
     }

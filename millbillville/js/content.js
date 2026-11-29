@@ -88,9 +88,9 @@ export const TRADE_ROUTES = {
 // ---------------------------------------------------------------------------
 // look: options for makePerson. at: offset from village centre. roam: wander radius.
 export const NPCS = [
-  // Hearthvale
+  // Millbillville
   { id: 'rowan', name: 'Elder Rowan', village: 'hearthvale', at: [6, -9], roam: 4, look: { robe: true, shirt: 0x7a5a9a, pants: 0x5a4a7a, hair: 0xe8e2da, beard: true, hairStyle: 'bald', hat: 'none', skin: 1 },
-    lines: ['Hearthvale has always been a quiet place. But I have a feeling that is about to change.', 'Our windmills have turned for a hundred years. Imagine what the next hundred will bring!', 'Every village out there has something to teach us. Go and say hello.'] },
+    lines: ['Millbillville has always been a quiet place. But I have a feeling that is about to change.', 'Our windmills have turned for a hundred years. Imagine what the next hundred will bring!', 'Every village out there has something to teach us. Go and say hello.'] },
   { id: 'tilly', name: 'Farmer Tilly', village: 'hearthvale', at: [-30, 22], roam: 8, look: { hat: 'straw', shirt: 0xd8a43a, pants: 0x3f6fa8, overalls: true, hair: 0xb0502a, hairStyle: 'pony', skin: 0 },
     lines: ['The sheep love a pat on the head. Go on, try it!', 'Farms need two workers each, so build homes first.', 'A windmill makes every field better. Funny how that works.'] },
   { id: 'hugo', name: 'Miller Hugo', village: 'hearthvale', at: [14, 12], roam: 5, trader: true, look: { hat: 'cap', hatColor: 0x8a8a7a, shirt: 0xf2ece0, apron: 0xd8d0c0, pants: 0x6a5a4a, hair: 0x6a4a2a, beard: true, skin: 2 },
@@ -171,7 +171,7 @@ export const TRADES = {
 //   launch: launch the rocket
 // ---------------------------------------------------------------------------
 export const QUESTS = {
-  m1: { giver: 'rowan', main: true, title: 'A Helping Hand', text: 'Hearthvale needs wood for new homes. Chop some trees: walk up to one and press E.', goals: [{ type: 'stat', stat: 'wood_gathered', n: 10, label: 'Chop 10 wood' }], reward: { gold: 15, knowledge: 5 }, next: 'm2',
+  m1: { giver: 'rowan', main: true, title: 'A Helping Hand', text: 'Millbillville needs wood for new homes. Chop some trees: walk up to one and press E.', goals: [{ type: 'stat', stat: 'wood_gathered', n: 10, label: 'Chop 10 wood' }], reward: { gold: 15, knowledge: 5 }, next: 'm2',
     done: 'Splendid! Look at you, a natural woodcutter.' },
   m2: { giver: 'rowan', main: true, title: 'A Roof Overhead', text: 'New families want to move in. Press B to open the build menu and build a Cottage near the village.', goals: [{ type: 'build', what: 'cottage', n: 1, label: 'Build a Cottage' }], reward: { food: 30 }, next: 'm3',
     done: 'A lovely little home. More villagers will arrive soon.' },
@@ -182,7 +182,7 @@ export const QUESTS = {
   m5: { giver: 'rowan', main: true, title: 'Ink and Quill', text: 'Ideas are precious. Press T to open Research and discover Writing.', goals: [{ type: 'tech', what: 'writing', label: 'Research Writing' }], reward: { knowledge: 20 }, next: 'm6',
     done: 'Now build a Library and our scholars can get to work.' },
   m6: { giver: 'rowan', main: true, title: 'Hello, Neighbours', text: 'Follow the roads and visit two other villages. Gullhaven by the sea is a good start.', goals: [{ type: 'villages', n: 3, label: 'Visit 2 other villages' }], reward: { gold: 40, knowledge: 20 }, next: 'm7',
-    done: 'Friends far and wide! Helping them will bring trade to Hearthvale.' },
+    done: 'Friends far and wide! Helping them will bring trade to Millbillville.' },
   m7: { giver: 'rowan', main: true, title: 'A New Age', text: 'Research all three Medieval ideas, grow to 15 people, then advance to the Age of Sails from the Research screen.', goals: [{ type: 'era', n: 1, label: 'Reach the Age of Sails' }], reward: { gold: 60 }, next: 'm8',
     done: 'Clock towers and printing presses! What a time to be alive.' },
   m8: { giver: 'rowan', main: true, title: 'Set Sail', text: 'Research Sailing and build a Harbour by the river or sea. Then take your boat out.', goals: [{ type: 'build', what: 'harbor', n: 1, label: 'Build a Harbour' }, { type: 'stat', stat: 'boat', n: 1, label: 'Go sailing' }], reward: { knowledge: 80 }, next: 'm9',
@@ -192,7 +192,7 @@ export const QUESTS = {
   m10: { giver: 'rowan', main: true, title: 'Lights On', text: 'Research Electricity and build a Power Plant. No more candles!', goals: [{ type: 'tech', what: 'electricity', label: 'Research Electricity' }, { type: 'build', what: 'powerplant', n: 1, label: 'Build a Power Plant' }], reward: { gold: 200 }, next: 'm11',
     done: 'The whole town glows at night now. Beautiful.' },
   m11: { giver: 'rowan', main: true, title: 'Wings', text: 'Reach the Age of Flight, build an Airfield and take your plane for a spin.', goals: [{ type: 'era', n: 3, label: 'Reach the Age of Flight' }, { type: 'build', what: 'airfield', n: 1, label: 'Build an Airfield' }, { type: 'stat', stat: 'flights', n: 1, label: 'Fly the plane' }], reward: { knowledge: 400 }, next: 'm12',
-    done: 'I saw you up there! Hearthvale from the sky must look like a toy town.' },
+    done: 'I saw you up there! Millbillville from the sky must look like a toy town.' },
   m12: { giver: 'rowan', main: true, title: 'Reach for the Stars', text: 'Advance to the Age of Stars. It is the last age of all.', goals: [{ type: 'era', n: 4, label: 'Reach the Age of Stars' }], reward: { gold: 500 }, next: 'm13',
     done: 'From windmills to the stars. One more step.' },
   m13: { giver: 'rowan', main: true, title: 'Liftoff!', text: 'Build the Rocket Factory and the Launch Pad, finish all three rocket parts, then launch!', goals: [{ type: 'launch', label: 'Launch the rocket' }], reward: { gold: 1000, knowledge: 1000 },

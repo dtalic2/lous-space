@@ -90,7 +90,7 @@ export class BuildSystem {
     if (why) return { ok: false, reason: why };
     if (!e.canAfford(e.costOf(type))) return { ok: false, reason: 'Not enough resources' };
     const home = GEN.HOME;
-    if (Math.hypot(x - home.x, z - home.z) > GEN.BUILD_RADIUS) return { ok: false, reason: 'Build close to Hearthvale' };
+    if (Math.hypot(x - home.x, z - home.z) > GEN.BUILD_RADIUS) return { ok: false, reason: 'Build close to Millbillville' };
     const { w, d, pts } = this.footprint(type, x, z, rot);
     const def = BUILDINGS[type];
     let lo = Infinity, hi = -Infinity;
