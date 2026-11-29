@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1030">
 <title>Star Dash</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
 <style>
 * {
   margin: 0;
@@ -252,6 +253,23 @@ canvas {
   font-size: 1.1rem;
   line-height: 1.5;
 }
+
+/* Back to the games list (start and game-over screens only) */
+.home-link {
+  position: absolute;
+  top: max(env(safe-area-inset-top), 10px);
+  left: max(env(safe-area-inset-left), 12px);
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
 </style>
 <script type="importmap">
 { "imports": { "three": "../lib/three/three.module.min.js" } }
@@ -267,6 +285,7 @@ canvas {
   <button id="mute" aria-label="Toggle sound">🔊</button>
 
   <div class="overlay" id="start-screen">
+    <a class="home-link" href="../">← All games</a>
     <h1>Star Dash</h1>
     <p class="subtitle">Zoom through space, grab the stars, fly through the rings, and dodge the space rocks!</p>
     <div class="howto">
@@ -279,6 +298,7 @@ canvas {
   </div>
 
   <div class="overlay" id="game-over">
+    <a class="home-link" href="../">← All games</a>
     <h2>Ship Down!</h2>
     <div class="stats">Stars: <span id="go-score">0</span></div>
     <div class="stats">Best: <span id="go-best">0</span></div>
