@@ -23,6 +23,7 @@ export class Hud {
       bridge: $(`br-${k}`),
       bridgeTxt: $(`brt-${k}`),
       top: $(`top-${k}`),
+      score: $(`sc-${k}`),
       state: $(`st-${k}`),
       shown: -1,
     }));
@@ -52,6 +53,9 @@ export class Hud {
       c.bridge.style.transform = `scaleX(${b.built / CFG.planks})`;
       c.bridgeTxt.textContent = `${pct}%`;
       c.top.textContent = (r.topSpeed * 3.6).toFixed(1);
+      // speed score = average speed since the maths started, in km/h x 10
+      const t = r.finished ? r.finishTime : raceT;
+      c.score.textContent = t > 0.5 ? Math.round((r.distance / t) * 36) : 0;
       let st;
       if (r.finished) st = '🏁 Finished!';
       else if (r.lost) st = '😢 Not this time';

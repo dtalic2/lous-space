@@ -133,6 +133,7 @@ function startGame() {
   resetRace();
   $('start').classList.add('hidden');
   $('pause-menu').classList.add('hidden');
+  $('topbar').classList.remove('hidden');
   hud.show(true);
   G.phase = 'intro';
   G.introT = 0;
@@ -198,6 +199,7 @@ function finishRace(r) {
 function showResults() {
   G.phase = 'results';
   $('popup').className = '';
+  $('topbar').classList.add('hidden');
   const T = Math.max(0.1, G.raceT);
   for (const r of runners) {
     const time = r.finished ? r.finishTime : T;

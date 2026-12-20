@@ -18,6 +18,8 @@ export class Bridge {
     const side = new THREE.MeshStandardMaterial({ color: '#7d4f2b', roughness: 0.85 });
     this.planks = new THREE.InstancedMesh(geo, [side, side, top, side, side, side], N);
     this.planks.count = 0;
+    // its bounds would be worked out once while it is still empty, so never cull it
+    this.planks.frustumCulled = false;
     this.planks.castShadow = true;
     this.planks.receiveShadow = true;
     const c = new THREE.Color();
@@ -32,6 +34,7 @@ export class Bridge {
     this.ghost = new THREE.InstancedMesh(new THREE.BoxGeometry(W * 0.96, 0.04, D * 0.8), ghostMat, N);
     const m = new THREE.Matrix4();
     for (let i = 0; i < N; i++) this.ghost.setMatrixAt(i, m.makeTranslation(laneX, -0.05, this.plankZ(i)));
+    this.ghost.frustumCulled = false;
     scene.add(this.ghost);
 
     // edge glow line along the ghost so the lane is easy to see

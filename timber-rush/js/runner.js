@@ -144,7 +144,7 @@ export class Runner {
     this.pos.x = nx; this.pos.z = nz;
     this.onBridge = nz < CFG.shoreZ;
     const moved = Math.hypot(nx - ox, nz - oz);
-    this.distance += moved;
+    if (this.racing && !this.finished) this.distance += moved;   // the walk to the trophy doesn't count
     const inst = dt > 0 ? moved / dt : 0;
     this.speed += (inst - this.speed) * (1 - Math.exp(-8 * dt));
     if (this.racing && this.speed > this.topSpeed) this.topSpeed = this.speed;
