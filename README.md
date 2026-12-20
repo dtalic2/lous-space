@@ -9,6 +9,7 @@ There's no build step: GitHub Pages serves these files as they are.
 ```
 index.html          home page: one card per game
 millbillville/      Millbillville (three.js, several modules in js/)
+timber-rush/        Timber Rush (three.js, several modules in js/)
 snake-clash/        Snake Clash (2D canvas)
 star-dash/          Star Dash (three.js)
 lib/three/          shared copy of three.js, see lib/three/README.md

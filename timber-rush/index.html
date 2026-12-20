@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#bcdcee">
+<meta name="description" content="Answer three times-table questions, then race Robo to collect wood and build a bridge across the river.">
+<title>Timber Rush</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪵</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "../lib/three/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="game">
+  <!-- joystick that appears where you press -->
+  <div id="joy"><div id="joy-thumb"></div></div>
+
+  <!-- in-race HUD -->
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <button class="round" id="btn-pause" aria-label="Pause">⏸</button>
+      <div id="clock">0:00.0</div>
+      <button class="round" id="btn-mute" aria-label="Sound on or off">🔊</button>
+    </div>
+
+    <aside id="speedboard" aria-label="Speed board">
+      <div class="sb-title">Speed board</div>
+      <div class="sb-card you" id="sb-you">
+        <div class="sb-head"><span class="sb-name">🧑 You</span><span class="sb-state" id="st-you"></span></div>
+        <div class="sb-gauge">
+          <svg viewBox="0 0 120 70" aria-hidden="true">
+            <path class="g-bg" d="M10 62 A50 50 0 0 1 110 62"/>
+            <path class="g-fill" id="arc-you" d="M10 62 A50 50 0 0 1 110 62"/>
+            <g class="g-ticks"><line x1="10" y1="62" x2="18" y2="62"/><line x1="24.6" y1="26.6" x2="30.3" y2="32.3"/><line x1="60" y1="12" x2="60" y2="20"/><line x1="95.4" y1="26.6" x2="89.7" y2="32.3"/><line x1="110" y1="62" x2="102" y2="62"/></g>
+            <circle class="g-dot" id="needle-you" cx="10" cy="62" r="6"/>
+          </svg>
+          <div class="sb-num"><b id="sp-you">0</b><small>km/h</small></div>
+        </div>
+        <div class="sb-stats">
+          <span title="Wood you are carrying">🪵 <b id="wood-you">0/24</b></span>
+          <span title="Speed bonus from maths">⚡ <b id="boost-you">+0%</b></span>
+          <span title="Top speed">🔝 <b id="top-you">0.0</b></span>
+        </div>
+        <div class="sb-bridge"><div class="sb-bar"><i id="br-you"></i></div><span id="brt-you">0%</span></div>
+      </div>
+      <div class="sb-card ai" id="sb-ai">
+        <div class="sb-head"><span class="sb-name">🤖 Robo</span><span class="sb-state" id="st-ai"></span></div>
+        <div class="sb-gauge">
+          <svg viewBox="0 0 120 70" aria-hidden="true">
+            <path class="g-bg" d="M10 62 A50 50 0 0 1 110 62"/>
+            <path class="g-fill" id="arc-ai" d="M10 62 A50 50 0 0 1 110 62"/>
+            <g class="g-ticks"><line x1="10" y1="62" x2="18" y2="62"/><line x1="24.6" y1="26.6" x2="30.3" y2="32.3"/><line x1="60" y1="12" x2="60" y2="20"/><line x1="95.4" y1="26.6" x2="89.7" y2="32.3"/><line x1="110" y1="62" x2="102" y2="62"/></g>
+            <circle class="g-dot" id="needle-ai" cx="10" cy="62" r="6"/>
+          </svg>
+          <div class="sb-num"><b id="sp-ai">0</b><small>km/h</small></div>
+        </div>
+        <div class="sb-stats">
+          <span title="Wood Robo is carrying">🪵 <b id="wood-ai">0/24</b></span>
+          <span title="Speed bonus from maths">⚡ <b id="boost-ai">+0%</b></span>
+          <span title="Top speed">🔝 <b id="top-ai">0.0</b></span>
+        </div>
+        <div class="sb-bridge"><div class="sb-bar"><i id="br-ai"></i></div><span id="brt-ai">0%</span></div>
+      </div>
+    </aside>
+
+    <div id="hint"></div>
+    <div id="popup"></div>
+    <div id="count"></div>
+  </div>
+
+  <!-- the maths sprint -->
+  <div id="quiz" class="hidden">
+    <div id="quiz-card">
+      <div class="quiz-head">
+        <span>🧮 Maths sprint</span>
+        <span class="quiz-time"><span id="quiz-time">20</span>s</span>
+      </div>
+      <div class="quiz-bar"><div id="quiz-fill"></div></div>
+      <div class="quiz-dots" id="quiz-dots"></div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div class="quiz-a empty" id="quiz-a">?</div>
+      <div class="quiz-reveal" id="quiz-reveal"></div>
+      <div class="pad" id="pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="del" class="del" aria-label="Delete">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="Enter">✓</button>
+      </div>
+      <div class="quiz-ai">🤖 Robo <span class="quiz-dots small" id="quiz-ai-dots"></span></div>
+      <div class="quiz-note">Each right answer = <b>+10% speed</b> · Finish fast to start first!</div>
+    </div>
+  </div>
+
+  <!-- start screen -->
+  <div class="overlay" id="start">
+    <a class="home-link" href="../">← All games</a>
+    <div class="panel">
+      <h1>Timber Rush</h1>
+      <p class="subtitle">Beat <b>Robo</b> across the river! Do your times tables, grab the wood, and build your bridge first.</p>
+      <ol class="steps">
+        <li><span>🧮</span><div><b>Maths sprint</b>3 questions in 20 seconds. Every right answer makes you faster.</div></li>
+        <li><span>🪵</span><div><b>Grab the wood</b>Run over the wooden board. Every bit you touch is yours. It grows back!</div></li>
+        <li><span>🌉</span><div><b>Build your bridge</b>Run onto your bridge to lay planks. Out of wood? Go back for more.</div></li>
+        <li><span>🏁</span><div><b>Cross first</b>First to the end of their bridge wins!</div></li>
+      </ol>
+      <div class="levels" role="radiogroup" aria-label="How good is Robo?">
+        <span class="lvl-label">Robo is…</span>
+        <button class="lvl" data-level="easy">Easy<small>× 2–5</small></button>
+        <button class="lvl" data-level="medium">Medium<small>× 2–10</small></button>
+        <button class="lvl" data-level="hard">Hard<small>× 3–12</small></button>
+      </div>
+      <button class="btn" id="btn-play">PLAY</button>
+      <p class="controls">⌨️ Arrows / WASD &nbsp;·&nbsp; 👆 Press and drag to run &nbsp;·&nbsp; 🔢 Type answers + Enter</p>
+    </div>
+  </div>
+
+  <!-- pause -->
+  <div class="overlay hidden" id="pause-menu">
+    <div class="panel small">
+      <h2>Paused</h2>
+      <button class="btn" id="btn-resume">Keep going</button>
+      <button class="btn ghost" id="btn-restart">Start again</button>
+      <button class="btn ghost" id="btn-quit">Main menu</button>
+    </div>
+  </div>
+
+  <!-- results -->
+  <div class="overlay hidden" id="results">
+    <a class="home-link" href="../">← All games</a>
+    <div class="panel">
+      <h2 id="res-title">You win!</h2>
+      <p class="subtitle" id="res-sub"></p>
+      <table id="res-table"></table>
+      <p class="best" id="res-best"></p>
+      <div class="row">
+        <button class="btn" id="btn-again">Race again</button>
+        <button class="btn ghost" id="btn-menu">Change level</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="error">
+    <p>Timber Rush needs WebGL, which this browser doesn't have turned on.<br>Try another browser or device.</p>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
