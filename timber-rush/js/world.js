@@ -41,6 +41,47 @@ export class World {
     this.buildFinish();
     this.buildMountains();
     this.buildClouds();
+    this.buildCritters();
+  }
+
+  // ducks paddling down the river and birds circling overhead
+  buildCritters() {
+    const r = rng(77);
+    const duckGeo = merge([
+      { geo: new THREE.SphereGeometry(0.42, 14, 10), matrix: mat4(0, 0.15, 0, 0, 0, 0, 1, 0.7, 1.35), color: '#fff6d8' },
+      { geo: new THREE.SphereGeometry(0.26, 12, 10), matrix: mat4(0, 0.55, 0.38), color: '#fff6d8' },
+      { geo: new THREE.ConeGeometry(0.1, 0.24, 8), matrix: mat4(0, 0.5, 0.68, Math.PI / 2, 0, 0), color: '#ff9a2e' },
+      { geo: new THREE.SphereGeometry(0.045, 8, 6), matrix: mat4(0.14, 0.62, 0.56), color: '#1d1d2c' },
+      { geo: new THREE.SphereGeometry(0.045, 8, 6), matrix: mat4(-0.14, 0.62, 0.56), color: '#1d1d2c' },
+      { geo: new THREE.ConeGeometry(0.16, 0.3, 6), matrix: mat4(0, 0.3, -0.55, -Math.PI / 2 - 0.5, 0, 0), color: '#fff6d8' },
+    ]);
+    const duckMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+    this.ducks = [];
+    for (let i = 0; i < 6; i++) {
+      const d = new THREE.Mesh(duckGeo, duckMat);
+      d.castShadow = true;
+      const s = i === 0 ? 1.2 : 0.65 + r() * 0.2;   // a mum and her ducklings
+      d.scale.setScalar(s);
+      d.userData = { x: -60 + i * 1.6 + (i ? 1 : 0), z: bridgeEndZ() * (0.3 + r() * 0.4), phase: r() * 6, speed: 1.4 };
+      if (i > 0) d.userData.z = this.ducks[0]?.userData.z + Math.sin(i * 2) * 0.8;
+      this.scene.add(d);
+      this.ducks.push(d);
+    }
+
+    const wing = new THREE.BufferGeometry();
+    wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.25, 0, 0, -0.25, 1.1, 0.1, 0], 3));
+    wing.computeVertexNormals();
+    const birdMat = new THREE.MeshBasicMaterial({ color: '#3b4660', side: THREE.DoubleSide });
+    this.birds = [];
+    for (let i = 0; i < 7; i++) {
+      const b = new THREE.Group();
+      const l = new THREE.Mesh(wing, birdMat), rr = new THREE.Mesh(wing, birdMat);
+      rr.scale.x = -1;
+      b.add(l, rr);
+      b.userData = { l, r: rr, a: r() * 6, rad: 18 + r() * 26, h: 22 + r() * 12, cx: (r() - 0.5) * 50, cz: -20 - r() * 30, sp: 0.18 + r() * 0.12, flap: r() * 6 };
+      this.scene.add(b);
+      this.birds.push(b);
+    }
   }
 
   // ---------------------------------------------------------------- sky + env
@@ -745,5 +786,21 @@ export class World {
       f.geometry.computeVertexNormals();
     }
     if (this.trophy) this.trophy.rotation.y += dt * 0.6;
+    const t = this.time;
+    for (const d of this.ducks) {
+      const u = d.userData;
+      u.x += u.speed * dt;
+      if (u.x > 70) u.x -= 140;
+      d.position.set(u.x, -3.55 + Math.sin(t * 2 + u.phase) * 0.06, u.z + Math.sin(t * 0.4 + u.phase) * 0.3);
+      d.rotation.set(Math.sin(t * 2.2 + u.phase) * 0.06, Math.PI / 2 + Math.sin(t * 0.7 + u.phase) * 0.15, 0);
+    }
+    for (const b of this.birds) {
+      const u = b.userData;
+      u.a += u.sp * dt;
+      b.position.set(u.cx + Math.cos(u.a) * u.rad, u.h + Math.sin(u.a * 2) * 1.5, u.cz + Math.sin(u.a) * u.rad * 0.6);
+      b.rotation.y = Math.atan2(-Math.sin(u.a), 0.6 * Math.cos(u.a));
+      const f = Math.sin(t * 7 + u.flap) * 0.6;
+      u.l.rotation.z = f; u.r.rotation.z = -f;
+    }
   }
 }

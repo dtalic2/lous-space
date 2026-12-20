@@ -37,6 +37,15 @@ html, body {
 }
 
 canvas { display: block; width: 100%; height: 100%; }
+#game::after {
+  /* soft vignette to frame the scene */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 60%, rgba(10, 30, 50, 0.28) 100%);
+  z-index: 1;
+}
 
 .hidden { display: none !important; }
 
